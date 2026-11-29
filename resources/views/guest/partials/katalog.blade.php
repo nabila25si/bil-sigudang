@@ -1,4 +1,3 @@
-{{-- Partial View: Katalog Stok Barang Gudang untuk Pengunjung (Guest) --}}
 <div class="container-xxl py-6" id="katalog">
     <div class="container">
         <div class="mx-auto text-center wow fadeInUp" data-wow-delay="0.1s" style="max-width: 600px;">
@@ -6,7 +5,6 @@
             <p class="mb-5 text-secondary">Lihat ketersediaan barang dan kategori stok yang tersimpan di sistem SiGudang secara real-time.</p>
         </div>
 
-        {{-- Filter & Pencarian --}}
         <div class="row justify-content-center mb-5 wow fadeInUp" data-wow-delay="0.2s">
             <div class="col-lg-8">
                 <form action="{{ route('guest') }}#katalog" method="GET" class="card p-3 border-0 shadow-sm">
@@ -38,7 +36,6 @@
             </div>
         </div>
 
-        {{-- Card Grid List Barang (Menampilkan Relasi Kategori di Setiap Kartu) --}}
         <div class="row g-4">
             @forelse ($items as $item)
                 <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
@@ -48,7 +45,6 @@
                                 <span class="badge bg-light text-dark border px-2 py-1">
                                     {{ $item->kode_barang }}
                                 </span>
-                                {{-- Relasi Kategori yang ditampilkan di Guest --}}
                                 <span class="badge bg-success text-white px-2 py-1">
                                     {{ $item->category?->nama_kategori ?? $item->kategori ?? 'Umum' }}
                                 </span>
@@ -90,7 +86,6 @@
             @endforelse
         </div>
 
-        {{-- Pagination --}}
         <div class="d-flex justify-content-center mt-5">
             {{ $items->fragment('katalog')->links() }}
         </div>

@@ -42,8 +42,8 @@
               <span>Tambah Barang</span>
             </a>
           </li>
-          <li class="sidebar-menu-item {{ request()->routeIs('user.*') || request()->routeIs('users.*') ? 'active' : '' }}">
-            <a href="{{ route('user.index') }}" class="sidebar-menu-link {{ request()->routeIs('user.*') || request()->routeIs('users.*') ? 'active' : '' }}" id="menu-users" title="Data User">
+          <li class="sidebar-menu-item {{ request()->routeIs('user.*') ? 'active' : '' }}">
+            <a href="{{ route('user.index') }}" class="sidebar-menu-link {{ request()->routeIs('user.*') ? 'active' : '' }}" id="menu-users" title="Data User">
               <i class="bi bi-people-fill"></i>
               <span>Data User</span>
             </a>
@@ -58,8 +58,8 @@
       <img src="{{ asset('assets-admin/images/avatar.png') }}" alt="Administrator" class="sidebar-profile-img"
         onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=256&auto=format&fit=crop'">
       <div class="sidebar-profile-info">
-        <div class="sidebar-profile-name">Administrator</div>
-        <div class="sidebar-profile-email">admin@email.com</div>
+        <div class="sidebar-profile-name">{{ Auth::check() ? Auth::user()->name : 'Guest' }}</div>
+        <div class="sidebar-profile-email">{{ Auth::check() ? (Auth::user()->role ?? Auth::user()->email) : 'Belum login' }}</div>
       </div>
     </div>
   </div>

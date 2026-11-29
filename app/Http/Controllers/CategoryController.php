@@ -7,19 +7,14 @@ use Illuminate\Support\Facades\DB;
 
 class CategoryController extends Controller
 {
-    /**
-     * Display a listing of categories using Query Builder with leftJoin and search.
-     */
     public function index(Request $request)
     {
-        // CRUD 2: Query Builder dengan leftJoin ke tabel items dan filter where / nested where
         $query = DB::table('categories')
             ->select('categories.id', 'categories.nama_kategori', 'categories.deskripsi', 'categories.created_at')
             ->selectRaw('COUNT(items.id) as total_items')
             ->leftJoin('items', 'items.category_id', '=', 'categories.id')
             ->groupBy('categories.id', 'categories.nama_kategori', 'categories.deskripsi', 'categories.created_at');
 
-        // Eksplorasi where dan nested where sesuai fokus tugas dosen
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
@@ -33,17 +28,11 @@ class CategoryController extends Controller
         return view('admin.categories.index', compact('categories'));
     }
 
-    /**
-     * Show the form for creating a new category.
-     */
     public function create()
     {
         return view('admin.categories.create');
     }
 
-    /**
-     * Store a newly created category using Query Builder.
-     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -63,9 +52,6 @@ class CategoryController extends Controller
             ->with('success', 'Kategori berhasil ditambahkan.');
     }
 
-    /**
-     * Show the form for editing the specified category using Query Builder.
-     */
     public function edit($id)
     {
         $category = DB::table('categories')->where('id', $id)->first();
@@ -75,9 +61,6 @@ class CategoryController extends Controller
         return view('admin.categories.edit', compact('category'));
     }
 
-    /**
-     * Update the specified category using Query Builder.
-     */
     public function update(Request $request, $id)
     {
         $validated = $request->validate([
@@ -99,9 +82,6 @@ class CategoryController extends Controller
             ->with('success', 'Kategori berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified category using Query Builder.
-     */
     public function destroy($id)
     {
         $category = DB::table('categories')->where('id', $id)->first();

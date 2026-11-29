@@ -9,18 +9,9 @@ use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-// admin
-Route::get('/', [DashboardController::class, 'index'])
-    ->name('dashboard');
-
 // guest
 Route::get('/guest', [GuestController::class, 'index'])
     ->name('guest');
-
-Route::resource('items', ItemController::class);
-Route::resource('categories', CategoryController::class);
-Route::resource('user', UserController::class);
-Route::resource('users', UserController::class);
 
 // Routes Pertemuan 5: Form Pertanyaan, Respon & Redirect with Flash Data
 Route::get('/question', [QuestionController::class, 'create'])
@@ -32,6 +23,28 @@ Route::post('/question/store', [QuestionController::class, 'store'])
 Route::get('/question/respon', [QuestionController::class, 'respon'])
     ->name('question.respon');
 
-Route::get('/auth', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/auth', [AuthController::class, 'login'])->name('login.process');
+// auth
+Route::get('/login', [AuthController::class, 'index'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('auth.login');
+Route::redirect('/auth', '/login');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->name('auth.register');
+Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
+Route::post('/forgot-password', [AuthController::class, 'resetPassword'])->name('password.update');
+
+// admin
+Route::middleware(['checkislogin'])->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])
+        ->name('dashboard');
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('auth.logout');
+
+    Route::middleware(['checkrole:Admin,Staff'])->group(function () {
+        Route::resource('items', ItemController::class);
+        Route::resource('categories', CategoryController::class);
+    });
+
+    Route::middleware(['checkrole:Admin'])->group(function () {
+        Route::resource('user', UserController::class);
+    });
+});

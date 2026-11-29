@@ -34,6 +34,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'name'                  => 'required|string|max:100',
             'email'                 => 'required|email|unique:users,email',
+            'role'                  => 'required|in:Admin,Staff',
             'password'              => 'required|min:8|confirmed',
             'password_confirmation' => 'required',
         ]);
@@ -78,6 +79,7 @@ class UserController extends Controller
         $rules = [
             'name'  => 'required|string|max:100',
             'email' => 'required|email|unique:users,email,' . $user->id,
+            'role'  => 'required|in:Admin,Staff',
         ];
 
         if ($request->filled('password')) {
@@ -90,6 +92,7 @@ class UserController extends Controller
         $data = [
             'name'  => $validated['name'],
             'email' => $validated['email'],
+            'role'  => $validated['role'],
         ];
 
         if ($request->filled('password')) {

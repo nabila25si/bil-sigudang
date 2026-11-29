@@ -8,21 +8,16 @@ use Illuminate\Http\Request;
 
 class GuestController extends Controller
 {
-    /**
-     * Menampilkan katalog barang dan kategori untuk pengunjung (Guest).
-     */
     public function index(Request $request)
     {
         $categories = Category::orderBy('nama_kategori')->get();
 
         $query = Item::with('category')->latest();
 
-        // Filter berdasarkan kategori yang dipilih pengunjung
         if ($request->filled('category_id')) {
             $query->where('category_id', $request->category_id);
         }
 
-        // Pencarian berdasarkan nama barang atau kategori
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {

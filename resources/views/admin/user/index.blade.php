@@ -40,6 +40,7 @@
                             <th>No</th>
                             <th>Nama</th>
                             <th>Email</th>
+                            <th>Role</th>
                             <th>Terdaftar Pada</th>
                             <th>Aksi</th>
                         </tr>
@@ -57,6 +58,11 @@
                                     </div>
                                 </td>
                                 <td>{{ $user->email }}</td>
+                                <td>
+                                    <span class="badge {{ $user->role === 'Admin' ? 'bg-success' : 'bg-secondary' }}">
+                                        {{ $user->role ?? '-' }}
+                                    </span>
+                                </td>
                                 <td>{{ $user->created_at ? $user->created_at->format('d M Y H:i') : '-' }}</td>
                                 <td>
                                     <a href="{{ route('user.edit', $user->id) }}"

@@ -21,7 +21,6 @@
 
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body">
-        {{-- Form Pencarian Menggunakan Query Builder (where & nested where) --}}
         <form action="{{ route('categories.index') }}" method="GET" class="row g-2 mb-3">
             <div class="col-md-5 col-lg-4">
                 <div class="input-group">

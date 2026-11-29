@@ -1,43 +1,77 @@
+@extends('layouts.auth.app')
 
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Login - SiGudang</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
-    <div class="container mt-5" style="max-width:450px">
-        <div class="card p-4 shadow-sm">
-            <h2 class="mb-4">Login SiGudang</h2>
+@section('title', 'Login - SiGudang')
 
-            @if (session('error'))
-                <div class="alert alert-danger">{{ session('error') }}</div>
-            @endif
+@section('content')
+    <div class="login-card">
+        <a href="{{ route('guest') }}" class="login-brand text-decoration-none">
+            <img src="{{ asset('assets-admin/images/logosigudang.png') }}" alt="Logo SiGudang"
+                style="width: 32px; height: 32px; object-fit: contain;">
+            <span>SiGudang</span>
+        </a>
 
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    Username dan password wajib diisi.
+        <p class="login-subtitle">Silakan masuk untuk mengakses dashboard admin</p>
+
+        @if (session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+
+        @if (session('error'))
+            <div class="alert alert-danger">{{ session('error') }}</div>
+        @endif
+
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                <ul class="mb-0 ps-3">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('auth.login') }}" id="loginForm" class="needs-validation" novalidate>
+            @csrf
+
+            <div class="login-form-group">
+                <label for="email" class="login-form-label">Email</label>
+                <div class="login-input-group">
+                    <i class="bi bi-envelope input-icon"></i>
+                    <input type="email" name="email" id="email" class="login-input"
+                        placeholder="nama@email.com" value="{{ old('email') }}" autocomplete="email" required autofocus>
                 </div>
-            @endif
+            </div>
 
-            <form action="{{ route('login.process') }}" method="POST">
-                @csrf
-                <div class="mb-3">
-                    <label class="form-label">Username</label>
-                    <input type="text" name="username" class="form-control" required>
+            <div class="login-form-group">
+                <label for="password" class="login-form-label">Password</label>
+                <div class="login-input-group">
+                    <i class="bi bi-shield-lock input-icon"></i>
+                    <input type="password" name="password" id="password" class="login-input login-input-password"
+                        placeholder="••••••••" autocomplete="current-password" required>
+                    <button type="button" class="password-toggle-btn" id="toggle-password" aria-label="Show password">
+                        <i class="bi bi-eye"></i>
+                    </button>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label">Password</label>
-                    <input type="password" name="password" class="form-control" required>
-                </div>
+            </div>
 
-                <button type="submit" class="btn btn-success w-100">Login</button>
-                <a href="{{ route('register') }}" class="d-block text-center mt-3">Belum punya akun? Register</a>
-                <a href="{{ route('guest') }}" class="d-block text-center mt-2">Kembali ke Home</a>
-            </form>
-        </div>
+            <div class="login-options">
+                <label class="custom-control-label" for="remember">
+                    <input type="checkbox" name="remember" value="1" class="custom-checkbox-input" id="remember">
+                    <span>Remember Me</span>
+                </label>
+                <a href="{{ route('password.request') }}" class="forgot-password-link">Lupa Password?</a>
+            </div>
+
+            <button type="submit" class="btn-login" id="btn-submit">
+                <span>Sign In to Dashboard</span>
+                <i class="bi bi-arrow-right"></i>
+            </button>
+        </form>
+
+        <p class="login-footer-text mt-4 mb-0">
+            Belum punya akun? <a href="{{ route('register') }}">Daftar</a>
+            &middot;
+            <a href="{{ route('guest') }}">Kembali ke Beranda</a>
+        </p>
     </div>
-</body>
-</html>
+@endsection

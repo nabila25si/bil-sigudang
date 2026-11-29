@@ -33,7 +33,6 @@ class CategorySeeder extends Seeder
             ['deskripsi' => 'Perlengkapan sanitasi dan kebersihan']
         );
 
-        // Update items that don't have category_id yet
         Item::whereNull('category_id')->update(['category_id' => $sembako->id]);
     }
 }

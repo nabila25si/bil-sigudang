@@ -110,7 +110,6 @@
         </div>
         <!-- Feature End -->
 
-        <!-- Partial View: Katalog Barang Guest -->
         @include('guest.partials.katalog')
 
         <!-- Contact Start -->
