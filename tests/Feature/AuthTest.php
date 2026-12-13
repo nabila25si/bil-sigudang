@@ -2,10 +2,18 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\User;
+use App\Notifications\LowStockNotification;
+use App\Notifications\RegisterResetPasswordNotification;
+use App\Notifications\WelcomeUser;
 use Database\Seeders\AdminSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Laravel\Socialite\Contracts\User as SocialiteUser;
+use Laravel\Socialite\Facades\Socialite;
+use Mockery;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
@@ -33,6 +41,8 @@ class AuthTest extends TestCase
 
     public function test_user_can_register_and_automatically_gets_staff_role(): void
     {
+        Notification::fake();
+
         $this->get('/register')->assertStatus(200);
 
         $response = $this->post('/register', [
@@ -47,6 +57,15 @@ class AuthTest extends TestCase
             'email' => 'budi@sigudang.test',
             'role' => 'Staff',
         ]);
+
+        $newUser = User::where('email', 'budi@sigudang.test')->firstOrFail();
+        Notification::assertSentTo($newUser, RegisterResetPasswordNotification::class, function (RegisterResetPasswordNotification $notification) use ($newUser) {
+            $mail = $notification->toMail($newUser);
+
+            return $mail->actionText === 'Reset Password'
+                && str_contains($mail->actionUrl, 'forgot-password')
+                && str_contains($mail->actionUrl, urlencode('budi@sigudang.test'));
+        });
     }
 
     public function test_user_can_reset_password_via_forgot_password_page(): void
@@ -155,6 +174,8 @@ class AuthTest extends TestCase
 
     public function test_admin_can_access_user_management_and_create_user_with_role(): void
     {
+        Notification::fake();
+
         $admin = User::factory()->create(['role' => 'Admin']);
 
         $this->actingAs($admin)->get('/user')->assertStatus(200);
@@ -172,5 +193,71 @@ class AuthTest extends TestCase
             'email' => 'staffbaru@sigudang.test',
             'role' => 'Staff',
         ]);
+
+        $newUser = User::where('email', 'staffbaru@sigudang.test')->firstOrFail();
+        Notification::assertSentTo($newUser, WelcomeUser::class, function (WelcomeUser $notification) use ($newUser) {
+            $mail = $notification->toMail($newUser);
+            $rendered = implode(' ', $mail->introLines);
+
+            return str_contains($mail->subject, 'Staff Baru')
+                && str_contains($rendered, 'staffbaru@sigudang.test');
+        });
+    }
+
+    public function test_google_callback_creates_staff_user_and_logs_in(): void
+    {
+        $googleUser = Mockery::mock(SocialiteUser::class);
+        $googleUser->shouldReceive('getEmail')->andReturn('googleuser@sigudang.test');
+        $googleUser->shouldReceive('getName')->andReturn('Google Staff');
+
+        Socialite::shouldReceive('driver->user')->once()->andReturn($googleUser);
+
+        $response = $this->get('/google/callback');
+
+        $response->assertRedirect(route('dashboard'));
+        $response->assertSessionHas('last_login');
+        $this->assertDatabaseHas('users', [
+            'email' => 'googleuser@sigudang.test',
+            'name' => 'Google Staff',
+            'role' => 'Staff',
+        ]);
+        $this->assertAuthenticated();
+    }
+
+    public function test_low_stock_item_sends_notification_to_admins_only_when_stock_is_5_or_less(): void
+    {
+        Notification::fake();
+
+        $admin = User::factory()->create(['role' => 'Admin']);
+        $staff = User::factory()->create(['role' => 'Staff']);
+        $category = Category::create([
+            'nama_kategori' => 'Sembako',
+            'deskripsi' => 'Bahan pokok',
+        ]);
+
+        $this->actingAs($staff)->post('/items', [
+            'kode_barang' => 'BRG-LOW',
+            'nama_barang' => 'Gula Pasir',
+            'category_id' => $category->id,
+            'stok' => 3,
+            'satuan' => 'Kg',
+            'lokasi' => 'Rak A1',
+        ])->assertRedirect(route('items.index'));
+
+        Notification::assertSentTo($admin, LowStockNotification::class);
+        Notification::assertNotSentTo($staff, LowStockNotification::class);
+
+        Notification::fake();
+
+        $this->actingAs($staff)->post('/items', [
+            'kode_barang' => 'BRG-SAFE',
+            'nama_barang' => 'Beras Premium',
+            'category_id' => $category->id,
+            'stok' => 25,
+            'satuan' => 'Karung',
+            'lokasi' => 'Rak B2',
+        ])->assertRedirect(route('items.index'));
+
+        Notification::assertNothingSent();
     }
 }

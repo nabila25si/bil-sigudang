@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Notifications\RegisterResetPasswordNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
 {
@@ -55,15 +58,17 @@ class AuthController extends Controller
             'password' => 'required|min:8|confirmed',
         ]);
 
-        User::create([
+        $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'role' => 'Staff',
         ]);
 
+        $user->notify(new RegisterResetPasswordNotification());
+
         return redirect()->route('login')
-            ->with('success', 'Registrasi berhasil sebagai Staff! Silakan login.');
+            ->with('success', 'Registrasi berhasil sebagai Staff! Cek email Anda untuk link reset password.');
     }
 
     public function showForgotPassword()
@@ -100,5 +105,39 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login');
+    }
+
+    public function redirectToGoogle()
+    {
+        return Socialite::driver('google')->redirect();
+    }
+
+    public function handleGoogleCallback(Request $request)
+    {
+        try {
+            $googleUser = Socialite::driver('google')->user();
+        } catch (\Throwable $e) {
+            return redirect()->route('login')
+                ->with('error', 'Login dengan Google gagal atau dibatalkan.');
+        }
+
+        $email = $googleUser->getEmail();
+        $user = User::where('email', $email)->first();
+
+        if (! $user) {
+            $user = User::create([
+                'name' => $googleUser->getName() ?: $email,
+                'email' => $email,
+                'password' => Hash::make(Str::random(24)),
+                'role' => 'Staff',
+            ]);
+        }
+
+        Auth::login($user);
+        $request->session()->regenerate();
+        session(['last_login' => now()->format('d M Y, H:i')]);
+
+        return redirect()->intended(route('dashboard'))
+            ->with('success', 'Login dengan Google berhasil!');
     }
 }

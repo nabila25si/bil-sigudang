@@ -30,7 +30,7 @@
                 <div class="login-input-group">
                     <i class="bi bi-envelope input-icon"></i>
                     <input type="email" name="email" id="email" class="login-input"
-                        placeholder="nama@email.com" value="{{ old('email') }}" autocomplete="email" required autofocus>
+                        placeholder="nama@email.com" value="{{ old('email', request('email')) }}" autocomplete="email" required autofocus>
                 </div>
             </div>
 

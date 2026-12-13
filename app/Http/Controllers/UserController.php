@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Notifications\WelcomeUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -42,7 +43,9 @@ class UserController extends Controller
         $data = $validated;
         $data['password'] = Hash::make($request->password);
 
-        User::create($data);
+        $user = User::create($data);
+
+        $user->notify(new WelcomeUser());
 
         return redirect()
             ->route('user.index')

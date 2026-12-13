@@ -68,6 +68,13 @@
             </button>
         </form>
 
+        <div class="login-divider">Atau masuk dengan</div>
+
+        <a href="{{ route('redirect.google') }}" class="btn-social w-100 text-decoration-none">
+            <i class="bi bi-google text-danger"></i>
+            <span>Login with Google</span>
+        </a>
+
         <p class="login-footer-text mt-4 mb-0">
             Belum punya akun? <a href="{{ route('register') }}">Daftar</a>
             &middot;

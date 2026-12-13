@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\User;
+use App\Notifications\LowStockNotification;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 
 class ItemController extends Controller
 {
@@ -37,7 +40,8 @@ class ItemController extends Controller
         $category = Category::findOrFail($request->category_id);
         $validated['kategori'] = $category->nama_kategori;
 
-        Item::create($validated);
+        $item = Item::create($validated);
+        $this->notifyAdminsIfLowStock($item);
 
         return redirect()
             ->route('items.index')
@@ -74,6 +78,7 @@ class ItemController extends Controller
         $validated['kategori'] = $category->nama_kategori;
 
         $item->update($validated);
+        $this->notifyAdminsIfLowStock($item);
 
         return redirect()
             ->route('items.index')
@@ -87,5 +92,19 @@ class ItemController extends Controller
         return redirect()
             ->route('items.index')
             ->with('success', 'Barang berhasil dihapus.');
+    }
+
+    private function notifyAdminsIfLowStock(Item $item): void
+    {
+        if ($item->stok > 5) {
+            return;
+        }
+
+        $item->loadMissing('category');
+        $admins = User::where('role', 'Admin')->get();
+
+        if ($admins->isNotEmpty()) {
+            Notification::send($admins, new LowStockNotification($item));
+        }
     }
 }
