@@ -40,6 +40,16 @@
             @forelse ($items as $item)
                 <div class="col-lg-3 col-md-6 wow fadeInUp" data-wow-delay="0.1s">
                     <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative">
+                        @if ($item->images->isNotEmpty())
+                            <div class="d-flex overflow-auto gap-2 p-3 pb-0" style="scroll-snap-type: x mandatory;">
+                                @foreach ($item->images as $image)
+                                    <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->path) }}"
+                                         alt="Foto {{ $item->nama_barang }} {{ $loop->iteration }}"
+                                         class="rounded-3 flex-shrink-0"
+                                         style="width: 100%; height: 160px; object-fit: cover; scroll-snap-align: start;">
+                                @endforeach
+                            </div>
+                        @endif
                         <div class="card-body p-4 d-flex flex-column">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <span class="badge bg-light text-dark border px-2 py-1">
