@@ -12,7 +12,7 @@ class GuestController extends Controller
     {
         $categories = Category::orderBy('nama_kategori')->get();
 
-        $query = Item::with('category')->latest();
+        $query = Item::with(['category', 'images'])->latest();
 
         if ($request->filled('category_id')) {
             $query->where('category_id', $request->category_id);

@@ -14,7 +14,7 @@
 
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body p-4">
-        <form action="{{ route('items.update', $item->id) }}" method="POST">
+        <form action="{{ route('items.update', $item->id) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
@@ -93,6 +93,36 @@
                 @error('deskripsi')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
+            </div>
+
+            <div class="mb-4">
+                <label for="images" class="form-label fw-semibold">Foto Produk <small class="text-muted fw-normal">(maks. 10 foto total, 2 MB per foto)</small></label>
+                @if ($item->images->isNotEmpty())
+                    <div class="d-flex flex-wrap gap-3 mb-3">
+                        @foreach ($item->images as $image)
+                            <label class="text-center">
+                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($image->path) }}"
+                                     alt="Foto {{ $item->nama_barang }}"
+                                     class="rounded border d-block mb-2"
+                                     style="width: 120px; height: 100px; object-fit: cover;">
+                                <span class="form-check">
+                                    <input type="checkbox" name="remove_images[]" value="{{ $image->id }}" class="form-check-input">
+                                    <span class="form-check-label small">Hapus foto</span>
+                                </span>
+                            </label>
+                        @endforeach
+                    </div>
+                @endif
+                <input type="file" id="images" name="images[]" accept="image/jpeg,image/png,image/webp"
+                       class="form-control @error('images') is-invalid @enderror @error('images.*') is-invalid @enderror"
+                       multiple>
+                @error('images')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+                @error('images.*')
+                    <div class="text-danger small mt-1">{{ $message }}</div>
+                @enderror
+                <div class="form-text">Foto baru akan ditambahkan ke foto yang tersimpan. Pilih kotak pada foto untuk menghapusnya saat menyimpan.</div>
             </div>
 
             <div class="d-flex justify-content-end gap-2 mt-4">

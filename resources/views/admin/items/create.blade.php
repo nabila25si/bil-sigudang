@@ -14,7 +14,7 @@
 
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body p-4">
-        <form action="{{ route('items.store') }}" method="POST">
+        <form action="{{ route('items.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
             <div class="mb-3">
@@ -91,6 +91,19 @@
                           rows="3" placeholder="Deskripsi atau catatan barang...">{{ old('deskripsi') }}</textarea>
                 @error('deskripsi')
                     <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <div class="mb-3">
+                <label for="images" class="form-label fw-semibold">Foto Produk <small class="text-muted fw-normal">(maks. 10 foto, 2 MB per foto)</small></label>
+                <input type="file" id="images" name="images[]" accept="image/jpeg,image/png,image/webp"
+                       class="form-control @error('images') is-invalid @enderror @error('images.*') is-invalid @enderror"
+                       multiple>
+                @error('images')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+                @error('images.*')
+                    <div class="text-danger small mt-1">{{ $message }}</div>
                 @enderror
             </div>
 
