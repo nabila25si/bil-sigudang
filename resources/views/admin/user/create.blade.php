@@ -43,7 +43,7 @@
 
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-body p-4">
-        <form action="{{ route('user.store') }}" method="POST">
+        <form action="{{ route('user.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
             <div class="mb-3">
@@ -74,6 +74,15 @@
                     <option value="Staff" {{ old('role') === 'Staff' ? 'selected' : '' }}>Staff</option>
                 </select>
                 @error('role')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <div class="mb-3">
+                <label for="profile_picture" class="form-label fw-semibold">Foto Profil <small class="text-muted fw-normal">(Opsional, maks. 2 MB)</small></label>
+                <input type="file" id="profile_picture" name="profile_picture" accept="image/jpeg,image/png,image/gif"
+                       class="form-control @error('profile_picture') is-invalid @enderror">
+                @error('profile_picture')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>

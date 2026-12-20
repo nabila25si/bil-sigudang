@@ -51,9 +51,15 @@
                                 <td>{{ $index + 1 }}</td>
                                 <td class="fw-semibold">
                                     <div class="d-flex align-items-center">
-                                        <div class="avatar-sm rounded-circle bg-light d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px; color: #0D3B2E;">
-                                            <i class="bi bi-person"></i>
-                                        </div>
+                                        @if ($user->profile_picture)
+                                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($user->profile_picture) }}"
+                                                 alt="Foto profil {{ $user->name }}" class="rounded-circle me-2"
+                                                 style="width: 32px; height: 32px; object-fit: cover;">
+                                        @else
+                                            <div class="avatar-sm rounded-circle bg-light d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px; color: #0D3B2E;">
+                                                <i class="bi bi-person"></i>
+                                            </div>
+                                        @endif
                                         <span>{{ $user->name }}</span>
                                     </div>
                                 </td>

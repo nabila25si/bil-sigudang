@@ -6,6 +6,8 @@ use App\Models\User;
 use App\Notifications\WelcomeUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 class UserController extends Controller
 {
@@ -33,19 +35,31 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name'                  => 'required|string|max:100',
-            'email'                 => 'required|email|unique:users,email',
-            'role'                  => 'required|in:Admin,Staff',
-            'password'              => 'required|min:8|confirmed',
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|unique:users,email',
+            'role' => 'required|in:Admin,Staff',
+            'password' => 'required|min:8|confirmed',
             'password_confirmation' => 'required',
+            'profile_picture' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
         $data = $validated;
         $data['password'] = Hash::make($request->password);
+        unset($data['profile_picture']);
+
+        if ($request->hasFile('profile_picture')) {
+            $path = $request->file('profile_picture')->store('profile_pictures', 'public');
+
+            if (! $path) {
+                throw new RuntimeException('Foto profil gagal disimpan.');
+            }
+
+            $data['profile_picture'] = $path;
+        }
 
         $user = User::create($data);
 
-        $user->notify(new WelcomeUser());
+        $user->notify(new WelcomeUser);
 
         return redirect()
             ->route('user.index')
@@ -80,9 +94,11 @@ class UserController extends Controller
         $user = User::findOrFail($id);
 
         $rules = [
-            'name'  => 'required|string|max:100',
-            'email' => 'required|email|unique:users,email,' . $user->id,
-            'role'  => 'required|in:Admin,Staff',
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|unique:users,email,'.$user->id,
+            'role' => 'required|in:Admin,Staff',
+            'profile_picture' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'remove_profile_picture' => 'nullable|boolean',
         ];
 
         if ($request->filled('password')) {
@@ -93,16 +109,35 @@ class UserController extends Controller
         $validated = $request->validate($rules);
 
         $data = [
-            'name'  => $validated['name'],
+            'name' => $validated['name'],
             'email' => $validated['email'],
-            'role'  => $validated['role'],
+            'role' => $validated['role'],
         ];
+        $oldPicture = $user->profile_picture;
 
         if ($request->filled('password')) {
             $data['password'] = Hash::make($request->password);
         }
 
+        if ($request->hasFile('profile_picture')) {
+            $path = $request->file('profile_picture')->store('profile_pictures', 'public');
+
+            if (! $path) {
+                throw new RuntimeException('Foto profil gagal disimpan.');
+            }
+
+            $data['profile_picture'] = $path;
+        } elseif ($request->boolean('remove_profile_picture')) {
+            $data['profile_picture'] = null;
+        }
+
         $user->update($data);
+
+        if ($oldPicture && $oldPicture !== $user->profile_picture && Storage::disk('public')->exists($oldPicture)) {
+            if (! Storage::disk('public')->delete($oldPicture)) {
+                throw new RuntimeException('Foto profil lama gagal dihapus.');
+            }
+        }
 
         return redirect()
             ->route('user.index')
@@ -115,7 +150,12 @@ class UserController extends Controller
     public function destroy($id)
     {
         $user = User::findOrFail($id);
+        $picture = $user->profile_picture;
         $user->delete();
+
+        if ($picture && Storage::disk('public')->exists($picture) && ! Storage::disk('public')->delete($picture)) {
+            throw new RuntimeException('Foto profil gagal dihapus.');
+        }
 
         return redirect()
             ->route('user.index')

@@ -5,6 +5,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\GuestController;
 use App\Http\Controllers\ItemController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -40,6 +41,14 @@ Route::middleware(['checkislogin'])->group(function () {
         ->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('auth.logout');
+    Route::get('/profile', [ProfileController::class, 'show'])
+        ->name('profile.show');
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])
+        ->name('profile.destroy');
 
     Route::middleware(['checkrole:Admin,Staff'])->group(function () {
         Route::resource('items', ItemController::class);

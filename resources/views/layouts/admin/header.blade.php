@@ -100,14 +100,14 @@
           <div class="dropdown ms-2">
             <button class="navbar-profile-btn dropdown-toggle" type="button" data-bs-toggle="dropdown"
               aria-expanded="false" id="profile-dropdown">
-              <img src="{{ asset('assets-admin/images/avatar.png') }}" alt="Profile Image" class="navbar-profile-img">
+              <img src="{{ Auth::user()->profile_picture ? \Illuminate\Support\Facades\Storage::disk('public')->url(Auth::user()->profile_picture) : asset('assets-admin/images/avatar.png') }}" alt="Foto profil {{ Auth::user()->name }}" class="navbar-profile-img">
               <span class="navbar-profile-name d-none d-md-inline">{{ Auth::user()->name }}</span>
               <span class="badge {{ Auth::user()->role === 'Admin' ? 'bg-success' : 'bg-secondary' }} ms-1 d-none d-md-inline">{{ Auth::user()->role }}</span>
               <i class="bi bi-chevron-down navbar-profile-caret"></i>
             </button>
             <ul class="dropdown-menu dropdown-menu-end dropdown-menu-profile" aria-labelledby="profile-dropdown">
               <li class="dropdown-header">Welcome, {{ Auth::user()->name }} ({{ Auth::user()->role }})</li>
-              <li><a class="dropdown-item" href="#"><i class="bi bi-person"></i> My Account</a></li>
+              <li><a class="dropdown-item" href="{{ route('profile.show') }}"><i class="bi bi-person"></i> Profil Saya</a></li>
               <li><a class="dropdown-item" href="#"><i class="bi bi-gear"></i> Settings</a></li>
               <li>
                 <span class="dropdown-item-text small text-muted">
